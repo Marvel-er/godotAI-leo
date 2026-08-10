@@ -322,7 +322,7 @@ export default function ChatPage() {
     const userBefore = JSON.parse(localStorage.getItem('auth_user') || '{}');
     const wasMember = userBefore.is_member === true;
 
-    const response = await fetch('http://localhost:8000/api/invite/apply', {
+    const response = await fetch('/api/proxy/invite/apply', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
       body: JSON.stringify({ invite_code: code }),
@@ -345,7 +345,7 @@ export default function ChatPage() {
 
     // 更新本地用户信息
     try {
-      const meRes = await fetch('http://localhost:8000/api/auth/me', {
+      const meRes = await fetch('/api/proxy/auth/me', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (meRes.ok) {

@@ -48,12 +48,11 @@ const ChatMessage = memo(function ChatMessage({ role, content, timestamp, isStre
     setShowExportMenu(false);
     setExportError('');
     try {
-      const blob = await exportMessage(messageId, format);
-      const url = URL.createObjectURL(blob);
+      const result = await exportMessage(messageId, format);
+      const url = URL.createObjectURL(result.blob);
       const a = document.createElement('a');
-      const ext = format === 'pdf' ? 'pdf' : 'md';
       a.href = url;
-      a.download = `GodotAI_${new Date().toISOString().slice(0, 10)}.${ext}`;
+      a.download = result.filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

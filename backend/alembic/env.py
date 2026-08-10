@@ -19,13 +19,7 @@ from app.config import settings
 config = context.config
 
 # 使用项目配置中的数据库 URL
-db_url = settings.DATABASE_URL
-# 统一使用 async 驱动格式
-if "+asyncpg" in db_url:
-    db_url = db_url  # asyncpg 格式，保持不变
-elif "+aiosqlite" in db_url:
-    db_url = db_url.replace("+aiosqlite", "")
-config.set_main_option("sqlalchemy.url", db_url)
+config.set_main_option("sqlalchemy.url", settings.DATABASE_URL.replace("+aiosqlite", ""))
 
 # Interpret the config file for Python logging.
 if config.config_file_name is not None:

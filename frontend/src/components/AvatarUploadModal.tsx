@@ -60,7 +60,7 @@ export default function AvatarUploadModal({ isOpen, onClose, onSuccess, currentA
       formData.append('file', selectedFile);
 
       const token = localStorage.getItem('auth_token');
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'}/auth/avatar`, {
+      const res = await fetch('/api/proxy/auth/avatar', {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
         body: formData,
@@ -97,7 +97,7 @@ export default function AvatarUploadModal({ isOpen, onClose, onSuccess, currentA
             {preview ? (
               <img src={preview} alt="预览" className="w-full h-full object-cover" />
             ) : currentAvatarUrl ? (
-              <img src={`${process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:8000'}${currentAvatarUrl}`} alt="头像" className="w-full h-full object-cover" />
+              <img src={`${process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || ''}${currentAvatarUrl}`} alt="头像" className="w-full h-full object-cover" />
             ) : (
               <span className="text-3xl font-bold text-godot-blue">{getInitial()}</span>
             )}

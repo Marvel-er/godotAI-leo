@@ -485,6 +485,12 @@ class MemoryService:
     def _parse_json_response(self, response: str) -> Optional[dict]:
         """从 LLM 响应中解析 JSON"""
         response = response.strip()
+
+        # 如果响应是错误消息（以"错误："开头），直接返回 None
+        if response.startswith("错误：") or response.startswith("error:"):
+            logger.warning(f"LLM 返回错误响应，跳过JSON解析: {response[:200]}")
+            return None
+
         # 尝试找到 JSON 块
         if "```json" in response:
             start = response.index("```json") + 7

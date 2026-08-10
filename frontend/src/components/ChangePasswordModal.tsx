@@ -83,7 +83,7 @@ export default function ChangePasswordModal({ isOpen, onClose, onSuccess }: Chan
     setLoading(true);
     try {
       const token = localStorage.getItem('auth_token');
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'}/auth/password`, {
+      const res = await fetch('/api/proxy/auth/password', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

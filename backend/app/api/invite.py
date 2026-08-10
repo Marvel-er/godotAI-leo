@@ -3,7 +3,7 @@
 import re
 import uuid
 import secrets
-from datetime import datetime, timedelta
+from datetime import datetime, timezone, timedelta
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
@@ -36,7 +36,7 @@ def generate_invite_code() -> str:
 
 
 def _utc_now():
-    return datetime.utcnow()
+    return datetime.now(timezone.utc)
 
 
 # ====== 管理员 API ======
@@ -243,7 +243,7 @@ async def list_memberships(
         # 计算剩余天数（使用与前端一致的向上取整逻辑）
         days_remaining = 0
         if m.end_date and m.is_active:
-            end_dt = m.end_date
+            end_dt = m.end_date.replace(tzinfo=timezone.utc)
             if end_dt > now:
                 delta = end_dt - now
                 days_remaining = delta.days + (1 if delta.seconds > 0 else 0)
@@ -362,15 +362,15 @@ async def apply_invite_code(
     # 判断会员是否有效（未过期）
     is_member = (
         current_membership is not None
-        and current_membership.end_date > now
+        and current_membership.end_date.replace(tzinfo=timezone.utc) > now
     )
 
     remaining_days = 0
 
     if is_member:
         # === 会员用户延长会员 ===
-        remaining_days = (current_membership.end_date - now).days
-        new_end = current_membership.end_date + timedelta(days=invite.membership_days)
+        remaining_days = (current_membership.end_date.replace(tzinfo=timezone.utc) - now).days
+        new_end = current_membership.end_date.replace(tzinfo=timezone.utc) + timedelta(days=invite.membership_days)
         # 停用旧记录，创建新记录
         current_membership.is_active = False
         is_reuse = True
@@ -443,8 +443,8 @@ async def get_my_membership(
     membership = result.scalar_one_or_none()
 
     now = _utc_now()
-    if membership and membership.end_date > now:
-        end_dt = membership.end_date
+    if membership and membership.end_date.replace(tzinfo=timezone.utc) > now:
+        end_dt = membership.end_date.replace(tzinfo=timezone.utc)
         delta = end_dt - now
         days_remaining = delta.days + (1 if delta.seconds > 0 else 0)
         return {
@@ -478,7 +478,7 @@ async def check_membership_valid(user_id: str, db: AsyncSession) -> bool:
     membership = result.scalar_one_or_none()
     if not membership:
         return False
-    return membership.end_date > now
+    return membership.end_date.replace(tzinfo=timezone.utc) > now
 
 
 async def get_membership_details(user_id: str, db: AsyncSession) -> dict:
@@ -500,7 +500,7 @@ async def get_membership_details(user_id: str, db: AsyncSession) -> dict:
             "membership_end_date": None,
         }
 
-    end_date = membership.end_date
+    end_date = membership.end_date.replace(tzinfo=timezone.utc)
     if end_date <= now:
         return {
             "is_member": False,

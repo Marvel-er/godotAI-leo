@@ -34,8 +34,7 @@ export default function Announcements() {
   useEffect(() => {
     const fetchAnnouncements = async () => {
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
-        const res = await fetch(`${baseUrl}/announcements/public`);
+        const res = await fetch('/api/proxy/announcements/public');
         if (!res.ok) throw new Error('获取公告失败');
         const data = await res.json();
         setAnnouncements(data.items || []);

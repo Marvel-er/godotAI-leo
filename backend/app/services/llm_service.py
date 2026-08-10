@@ -19,7 +19,9 @@ class LLMProvider:
 
     def _get_client(self) -> httpx.AsyncClient:
         if self._client is None or self._client.is_closed:
-            self._client = httpx.AsyncClient(timeout=httpx.Timeout(300.0, connect=10.0))
+            self._client = httpx.AsyncClient(
+                timeout=httpx.Timeout(connect=60.0, read=600.0, write=120.0, pool=60.0)
+            )
         return self._client
 
     def _build_headers(self) -> Dict[str, str]:
@@ -180,7 +182,7 @@ class OllamaCloudProvider(LLMProvider):
                 f"{self.base_url}/api/chat",
                 headers=headers,
                 json=payload,
-                timeout=httpx.Timeout(300.0, connect=10.0)
+                timeout=httpx.Timeout(connect=60.0, read=600.0, write=120.0, pool=60.0)
             ) as response:
                 if response.status_code != 200:
                     error_body = await response.aread()
@@ -235,7 +237,7 @@ class OllamaCloudProvider(LLMProvider):
                 f"{self.base_url}/api/chat",
                 headers=headers,
                 json=payload,
-                timeout=httpx.Timeout(120.0, connect=10.0)
+                timeout=httpx.Timeout(connect=60.0, read=600.0, write=120.0, pool=60.0)
             )
             if response.status_code != 200:
                 logger.error(f"Ollama API 错误 ({response.status_code}): {response.text[:500]}")
@@ -354,7 +356,7 @@ class LLMService:
                 return None
 
             async with async_session() as session:
-                now = datetime.utcnow()
+                now = datetime.now(timezone.utc)
                 result = await session.execute(
                     select(Membership).where(
                         and_(
@@ -400,7 +402,7 @@ class LLMService:
     async def chat(
         self,
         messages: List[Dict[str, str]],
-        user_id: str,
+        user_id: Optional[str],
         provider_name: Optional[str] = None,
         model_id: Optional[str] = None,
         temperature: float = 0.7,
@@ -412,28 +414,41 @@ class LLMService:
         error_detail = ""
 
         # 第一优先：按model_id精确查找（避免同provider多模型冲突）
-        if model_id:
+        if model_id and user_id:
             provider = await self._get_provider_by_id(user_id, model_id)
             if not provider:
                 error_detail = f"模型配置不存在（ID: {model_id}），可能已被删除。请重新选择模型。"
 
         # 第二优先：按provider名称查找活跃配置
-        if not provider and provider_name:
+        if not provider and provider_name and user_id:
             provider = await self._get_provider_from_db(user_id, provider_name)
             if not provider:
                 error_detail = f"未找到提供商 '{provider_name}' 的活跃模型配置。请在设置中配置或激活模型。"
 
         # 第三优先：查找任意活跃配置
-        if not provider:
+        if not provider and user_id:
             provider = await self._get_active_provider_from_db(user_id)
             if not provider and not error_detail:
                 error_detail = "未找到任何活跃的模型配置。请在设置中添加并配置模型。"
 
         # 第三点五优先：会员用户默认模型回退
-        if not provider:
+        if not provider and user_id:
             provider = await self._get_member_default_provider(user_id)
 
-        # 第四优先：环境变量兜底
+        # 第四优先：当 user_id=None 时（系统内部调用如记忆服务），使用会员默认模型
+        if not provider and not user_id:
+            if settings.MEMBER_DEFAULT_API_KEY and settings.MEMBER_DEFAULT_MODEL_NAME:
+                logger.info("系统内部调用（如记忆服务），使用会员默认模型")
+                provider = self._create_provider_from_config(
+                    type('SystemDefaultConfig', (), {
+                        'provider': settings.MEMBER_DEFAULT_MODEL_PROVIDER,
+                        'api_key': settings.MEMBER_DEFAULT_API_KEY,
+                        'api_base': settings.MEMBER_DEFAULT_API_BASE,
+                        'model_name': settings.MEMBER_DEFAULT_MODEL_NAME,
+                    })()
+                )
+
+        # 第五优先：环境变量兜底
         if not provider:
             if settings.OPENAI_API_KEY:
                 provider = OpenAIProvider(

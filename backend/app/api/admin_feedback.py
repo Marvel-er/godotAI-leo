@@ -133,7 +133,7 @@ async def reply_feedback(
 
     feedback.admin_reply = request.reply.strip()
     feedback.replied_by = current_user.id
-    feedback.replied_at = datetime.utcnow()
+    feedback.replied_at = datetime.now(timezone.utc)
     feedback.status = "replied"
 
     # 获取提交反馈的用户信息

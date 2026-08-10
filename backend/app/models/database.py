@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 
 def _utc_now():
-    return datetime.utcnow()
+    return datetime.now(timezone.utc)
 
 
 # 根据数据库类型选择合适的引擎配置

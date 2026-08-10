@@ -66,16 +66,16 @@ async def get_dashboard(
     active_user_count = active_user_result.scalar()
 
     # 在线用户：最近 5 分钟内有 TokenUsage 记录（即发起过 API 调用）的用户
-    from datetime import datetime, timedelta
-    five_min_ago = datetime.utcnow() - timedelta(minutes=5)
+    from datetime import datetime, timezone, timedelta
+    five_min_ago = datetime.now(timezone.utc) - timedelta(minutes=5)
     online_user_result = await db.execute(
         select(func.count(func.distinct(TokenUsage.user_id)))
-        .where(TokenUsage.usage_date >= five_min_ago)
+        .where(TokenUsage.usage_date >= five_min_ago.replace(tzinfo=None))
     )
     online_user_count = online_user_result.scalar()
 
     # 今日新增用户
-    today_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+    today_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     new_today_result = await db.execute(
         select(func.count()).select_from(User).where(User.created_at >= today_start)
     )

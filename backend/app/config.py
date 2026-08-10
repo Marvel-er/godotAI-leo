@@ -17,8 +17,8 @@ class Settings(BaseSettings):
     DEFAULT_MODEL_PROVIDER: str = "ollama"
     DEFAULT_MODEL_NAME: str = "gemma3:4b"
     DEFAULT_TEMPERATURE: float = 0.7
-    DEFAULT_MAX_TOKENS: int = 4096
-    PROJECT_QA_MAX_TOKENS: int = 8192
+    DEFAULT_MAX_TOKENS: int = 8192
+    PROJECT_QA_MAX_TOKENS: int = 16384
 
     OPENAI_API_KEY: Optional[str] = None
     OPENAI_API_BASE: Optional[str] = None
@@ -77,7 +77,7 @@ class Settings(BaseSettings):
     MEMBER_DEFAULT_API_KEY: str = "475924206a6742f69a2ef5ed61aef5b1.VVI7LBxaD1nIphABgJlaFc4o"
     MEMBER_DEFAULT_API_BASE: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     MEMBER_DEFAULT_TEMPERATURE: float = 0.7
-    MEMBER_DEFAULT_MAX_TOKENS: int = 4096
+    MEMBER_DEFAULT_MAX_TOKENS: int = 8192
 
     # 记忆系统配置
     MEMORY_ENABLED: bool = True

@@ -275,7 +275,7 @@ export default function Sidebar({
               <div className="relative inline-flex items-center justify-center">
                 {user.avatar_url ? (
                   <img
-                    src={`${process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:8000'}${user.avatar_url}`}
+                    src={`${process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || ''}${user.avatar_url}`}
                     alt="头像"
                     className="w-8 h-8 rounded-full object-cover border border-gray-600"
                   />

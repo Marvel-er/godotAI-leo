@@ -49,7 +49,8 @@ env/
 *.db
 *.sqlite3
 
-# Uploads
+# Uploads & Data
+backend/data/
 backend/data/uploads/
 backend/data/godot_ai.db
 
@@ -62,9 +63,14 @@ coverage.json
 # Logs
 *.log
 test_output.log
+test_output_full.log
 
 # Test reports
 测试报告.md
+
+# Temp test scripts
+test_export.py
+test_invite_system.py
 
 # Godot source (large)
 godot/
